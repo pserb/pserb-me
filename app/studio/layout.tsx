@@ -1,16 +1,12 @@
 export const metadata = {
-    title: 'Sanity Studio',
-    description: 'sanity studio',
-}
+	title: "Sanity Studio",
+	description: "sanity studio",
+};
 
-export default function RootLayout({
-    children,
+export default function StudioLayout({
+	children,
 }: {
-    children: React.ReactNode
+	children: React.ReactNode;
 }) {
-    return (
-        <html lang="en">
-            <body>{children}</body>
-        </html>
-    )
+	return children;
 }

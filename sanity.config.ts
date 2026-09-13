@@ -17,7 +17,6 @@ import { schema } from "./sanity/schemaTypes";
 import { resolve } from "./sanity/presentation/resolve";
 import { projectsType } from "./sanity/schemaTypes/projectsType";
 import { codeInput } from "@sanity/code-input";
-import { muxInput } from "sanity-plugin-mux-input";
 import { aboutType } from "./sanity/schemaTypes/aboutType";
 
 export const SANITY_STUDIO_PREVIEW_URL = process.env.SANITY_STUDIO_PREVIEW_URL || "http://localhost:3000";
