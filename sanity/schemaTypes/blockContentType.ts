@@ -68,6 +68,19 @@ export const blockContentType = defineType({
                     type: 'number',
                     title: 'Width',
                 },
+                {
+                    name: 'fullResolution',
+                    type: 'boolean',
+                    title: 'Full resolution',
+                    description: 'For screenshots and product shots: shown full width at full size (upload about 4000 px wide), and a click opens it.',
+                },
+                {
+                    name: 'original',
+                    type: 'file',
+                    title: 'Untouched copy',
+                    description: 'The same image as a file, served exactly as uploaded. The image CDN converts images to sRGB; this keeps a Display P3 image in its own colours. Used with Full resolution.',
+                    options: { accept: 'image/jpeg,image/png,image/webp,image/avif' },
+                },
             ],
         }),
         defineArrayMember({
@@ -75,6 +88,9 @@ export const blockContentType = defineType({
         }),
         defineArrayMember({
             type: 'code',
+        }),
+        defineArrayMember({
+            type: 'video',
         }),
     ],
 })

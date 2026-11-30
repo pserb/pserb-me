@@ -6,6 +6,7 @@ import { blockContentType } from "./blockContentType";
 import { aboutType } from "./aboutType";
 import { asciiAnimationType } from "./asciiAnimationType";
 import { asciiAnimationEmbedType } from "./asciiAnimationEmbedType";
+import { videoType } from "./videoType";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
 	types: [
@@ -16,5 +17,6 @@ export const schema: { types: SchemaTypeDefinition[] } = {
 		blockContentType,
 		asciiAnimationType,
 		asciiAnimationEmbedType,
+		videoType,
 	],
 };

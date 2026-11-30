@@ -5,6 +5,8 @@ import { client } from "@/sanity/lib/client";
 import imageUrlBuilder from "@sanity/image-url";
 import Link from "next/link";
 import { isSanityGif, stripUrlQuery } from "./sanity-image-utils";
+import { fileUrl, imageDimensions, originalImageUrl } from "./sanity-asset-utils";
+import { VideoEmbed } from "./video-embed";
 
 const builder = imageUrlBuilder(client);
 
@@ -26,6 +28,7 @@ export const portableTextComponents: Partial<PortableTextReactComponents> = {
 			);
 		},
 		image: ({ value }: any) => {
+			if (value?.fullResolution && !isSanityGif(value)) return <FullResolutionImage value={value} />;
 			const rawUrl = isSanityGif(value)
 				? builder.image(value).url()
 				: builder.image(value).height(1000).url();
@@ -38,6 +41,22 @@ export const portableTextComponents: Partial<PortableTextReactComponents> = {
 				/>
 			);
 		},
+		video: ({ value }: any) => {
+			const src = fileUrl(value?.file?.asset?._ref);
+			if (!src) return null;
+			const size = imageDimensions(value?.poster?.asset?._ref);
+			return (
+				<VideoEmbed
+					src={src}
+					type={value?.codec === "h264" ? "video/mp4" : 'video/mp4; codecs="hvc1"'}
+					fallbackSrc={fileUrl(value?.fallback?.asset?._ref)}
+					poster={fileUrl(value?.posterOriginal?.asset?._ref) ?? originalImageUrl(value?.poster?.asset?._ref)}
+					width={size?.width}
+					height={size?.height}
+					label={value?.alt}
+				/>
+			);
+		},
 	},
 	block: {
 		normal: ({ children }) => <p className="mb-4 leading-relaxed">{children}</p>,
@@ -45,6 +64,7 @@ export const portableTextComponents: Partial<PortableTextReactComponents> = {
 		h2: ({ children }) => <h2 className="text-xl font-semibold tracking-tight mt-6 mb-3">{children}</h2>,
 		h3: ({ children }) => <h3 className="text-lg font-semibold mt-5 mb-2">{children}</h3>,
 		h4: ({ children }) => <h4 className="text-base font-semibold mt-4 mb-2">{children}</h4>,
+		figcaption: ({ children }) => <p className="-mt-3 mb-6 text-center text-sm text-muted-foreground">{children}</p>,
 		blockquote: ({ children }) => (
 			<blockquote className="border-l-2 border-border pl-4 my-4 italic text-muted-foreground">
 				{children}
@@ -81,3 +101,27 @@ export const portableTextComponents: Partial<PortableTextReactComponents> = {
 		},
 	},
 };
+
+// Screenshots and product shots at full size (about 4000 px wide, so they stay
+// sharp zoomed in); a click opens the image on its own. The image CDN converts
+// everything it serves to sRGB, so a Display P3 shot comes from its untouched
+// file copy when there is one.
+function FullResolutionImage({ value }: { value: any }) {
+	const ref = value?.asset?._ref;
+	const src = fileUrl(value?.original?.asset?._ref) ?? originalImageUrl(ref);
+	if (!src) return null;
+	const size = imageDimensions(ref);
+	return (
+		<a href={src} target="_blank" rel="noreferrer" className="my-6 block" title="Open at full resolution">
+			<img
+				className="block h-auto w-full rounded border border-border shadow-sm"
+				src={src}
+				width={size?.width}
+				height={size?.height}
+				alt={value.alt ?? ""}
+				loading="lazy"
+				decoding="async"
+			/>
+		</a>
+	);
+}
