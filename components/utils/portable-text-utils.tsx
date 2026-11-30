@@ -111,8 +111,10 @@ function FullResolutionImage({ value }: { value: any }) {
 	const src = fileUrl(value?.original?.asset?._ref) ?? originalImageUrl(ref);
 	if (!src) return null;
 	const size = imageDimensions(ref);
+	// a set Width caps how wide it shows (a small, tall detail shouldn't fill the column)
+	const maxWidth = typeof value?.width === "number" && value.width > 0 ? value.width : undefined;
 	return (
-		<a href={src} target="_blank" rel="noreferrer" className="my-6 block" title="Open at full resolution">
+		<a href={src} target="_blank" rel="noreferrer" className="mx-auto my-6 block" style={maxWidth ? { maxWidth } : undefined} title="Open at full resolution">
 			<img
 				className="block h-auto w-full rounded border border-border shadow-sm"
 				src={src}
